@@ -122,6 +122,8 @@ const store = { get(k){ try { const v = localStorage.getItem(k); return v === nu
                 set(k,v){ mem[k] = v; try { localStorage.setItem(k,v); } catch (e) {} },
                 del(k){ delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} } };
 
+function withTimeout(p, ms) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('no reply after ' + Math.round(ms / 1000) + ' seconds')), ms))]); }
+
 /* ---------- API: live (Google script) or demo (in this browser only) ---------- */
 const DEMO = !CONFIG.API_URL;
 const params = new URLSearchParams(location.search);
@@ -282,14 +284,14 @@ function askSubmit() {
 async function doSave() {
   saving = true; refreshBits();
   try {
-    const r = await api.save({ week:S.week, picks:draft.picks, dbl:draft.dbl, tb:draft.tb });
+    const r = await withTimeout(api.save({ week:S.week, picks:draft.picks, dbl:draft.dbl, tb:draft.tb }), 25000);
     if (!r.ok) { toast(r.error || 'Could not save. Try again.'); saving = false; refreshBits(); return; }
     const rej = r.rejected || [];
     setState(r); saving = false;
     lastSaved = fmtTime(new Date().toISOString());
     renderApp(); wire();
     toast(rej.length ? 'Saved. ' + (rej.length > 1 ? 'Some games' : rej[0] === 'tiebreaker' ? 'The tiebreaker' : 'Game ' + rej[0]) + ' had already locked and was not changed.' : 'Saved at ' + lastSaved);
-  } catch (e) { saving = false; refreshBits(); toast('Could not reach the server. Your picks are still on screen. Try again.'); }
+  } catch (e) { saving = false; refreshBits(); toast('Could not reach the server (' + ((e && e.message) || 'unknown') + '). Your picks are still on screen. Try again.'); }
 }
 function openSettings() {
   const bg = document.createElement('div'); bg.className = 'sheetbg'; bg.id = 'modal';
@@ -336,10 +338,10 @@ async function boot() {
   if (!TOKEN) { $('root').innerHTML = '<div class="app"><div class="msg"><h1>Open your personal link</h1><p>This page needs the link Nick sent you. Check your texts, or ask Nick to resend it.</p></div></div>'; return; }
   $('root').innerHTML = '<div class="app"><div class="msg"><p>Loading your picks...</p></div></div>';
   try {
-    const st = await api.state();
+    const st = await withTimeout(api.state(), 20000);
     if (!st.ok) { $('root').innerHTML = '<div class="app"><div class="msg"><h1>Link not recognized</h1><p>' + esc(st.error || 'Ask Nick for your personal link.') + '</p></div></div>'; return; }
     setState(st); renderApp(); wire();
-  } catch (e) { $('root').innerHTML = '<div class="app"><div class="msg"><h1>Can\'t reach the server</h1><p>Check your connection and reload.</p></div></div>'; }
+  } catch (e) { $('root').innerHTML = '<div class="app"><div class="msg"><h1>Can\'t reach the server</h1><p>Check your connection and try again.</p><p style="font-size:12px;word-break:break-word">Details: ' + esc((e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : e)) + '</p><div class="btns" style="margin-top:16px"><button class="pri" id="retry">Try again</button></div></div></div>'; const rb = $('retry'); if (rb) rb.onclick = boot; }
 }
 let lastLockSig = '';
 setInterval(() => {
