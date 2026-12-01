@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nick's Pick'Em — Beta</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--r:14px;--fd:'Inter',system-ui,sans-serif}
+html[data-theme="light"]{--st:#eef0f3;--bg:#ffffff;--sf:#ffffff;--sf2:#f3f4f7;--ln:#e3e5ea;--tx:#11162a;--mu:#5a6075;--ok:#067647;--okbg:#ecfdf3;--bad:#b42318;--badbg:#fef3f2;--sh:0 20px 44px rgba(17,22,42,.14);color-scheme:light}
+html[data-theme="dark"]{--st:#080d0b;--bg:#0e1512;--sf:#151d19;--sf2:#1b2621;--ln:#263229;--tx:#eaf2ed;--mu:#9db0a5;--ok:#3ec78a;--okbg:#12301f;--bad:#ff8a80;--badbg:#3d1d1b;--sh:0 20px 44px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--st);color:var(--tx);font-family:var(--fd);min-height:100vh;-webkit-text-size-adjust:100%}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:460px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:120px}
+@media(min-width:520px){body{padding:20px 0}.app{min-height:calc(100vh - 40px);border-radius:28px;box-shadow:var(--sh);overflow:hidden}}
+.demo{background:var(--ac);color:var(--on);font-size:13px;font-weight:600;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.demo button{background:transparent;border:1px solid currentColor;border-radius:999px;color:inherit;font-weight:700;font-size:12px;padding:5px 12px;min-height:30px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 20px 8px}
+.hi{font-size:13px;color:var(--mu);font-weight:500}
+.h1{font-size:30px;font-weight:800;letter-spacing:-.8px;line-height:1.1;margin:0}
+.iconbtn{width:44px;height:44px;border-radius:22px;border:0;background:var(--sf2);display:flex;align-items:center;justify-content:center}
+.banner{margin:8px 20px 0;padding:11px 14px;border-radius:12px;background:var(--sf2);display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:10px}
+.banner b{font-weight:700;white-space:nowrap}
+.dbl{margin:12px 20px 0;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mu)}
+.dbl b{color:var(--act);font-weight:700;font-size:14px}
+.dots{display:inline-flex;gap:5px;margin-right:8px;vertical-align:middle}
+.dots i{width:11px;height:11px;border-radius:6px;border:2px solid var(--mu);display:block}
+.dots i.on{background:var(--ac);border-color:var(--ac)}
+.list{padding:10px 20px 0;display:flex;flex-direction:column;gap:10px}
+.card{border:1px solid var(--ln);border-radius:16px;padding:10px 12px 12px;background:var(--sf)}
+.card.locked{background:var(--sf2)}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.ko{font-size:12px;color:var(--mu);font-weight:500}
+.chr{display:flex;align-items:center;gap:6px}
+.badge{font-size:11px;font-weight:700;letter-spacing:.2px;color:var(--ok)}
+.card.locked .badge{color:var(--mu)}
+.x2{min-width:48px;height:34px;border-radius:17px;font-weight:800;font-size:14px;border:1px dashed var(--mu);background:transparent;color:var(--mu)}
+.x2.on{border:0;background:var(--ac);color:var(--on)}
+.x2:disabled{opacity:.45;cursor:not-allowed}
+.team{width:100%;min-height:46px;margin-top:4px;padding:0 12px;display:flex;align-items:center;gap:10px;border-radius:12px;font-size:15px;font-weight:600;text-align:left;border:1px solid var(--ln);background:var(--bg)}
+.team .rd{width:18px;height:18px;border-radius:9px;border:2px solid var(--mu);flex:none}
+.team .nm{flex:1}
+.team .fv{font-size:11px;color:var(--mu);font-weight:500}
+.team.sel{border:2px solid var(--ac);background:var(--sf2)}
+.team.sel .rd{border:5px solid var(--ac);background:var(--bg)}
+.team:disabled{cursor:not-allowed}
+.card.locked .team:not(.sel){opacity:.55}
+.nopick{font-size:12px;color:var(--bad);font-weight:600;margin-top:6px}
+.tb{margin:12px 20px 0;padding:14px;border:1px solid var(--ln);border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tb label{font-size:13px;line-height:1.4;color:var(--mu)}
+.tb label b{color:var(--tx);font-size:15px}
+.tb input{width:84px;height:48px;text-align:center;font-weight:800;font-size:22px;background:var(--sf2);border:2px solid transparent;border-radius:12px}
+.tb input:focus{outline:none;border-color:var(--ac)}
+.tb input:disabled{opacity:.6}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:460px;background:var(--bg);border-top:1px solid var(--ln);padding:12px 20px calc(16px + env(safe-area-inset-bottom));z-index:6}
+@media(min-width:520px){.bar{bottom:20px;border-radius:0 0 28px 28px}}
+.sum{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-bottom:8px}
+.save{width:100%;height:52px;border:0;border-radius:14px;background:var(--ac);color:var(--on);font-weight:700;font-size:16px}
+.save:disabled{opacity:.5;cursor:default}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:460px;background:var(--bg);border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+@media(min-width:520px){.sheetbg{align-items:center}.sheet{border-radius:24px}}
+.sheet h2{margin:0 0 6px;font-size:22px;font-weight:800;letter-spacing:-.5px}
+.sheet p{margin:0 0 12px;color:var(--mu);font-size:14px;line-height:1.45}
+.sheet ul{margin:0 0 16px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.sheet li{background:var(--badbg);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;line-height:1.35}
+.sheet li span{color:var(--tx);font-weight:500;display:block;font-size:13px}
+.btns{display:flex;gap:10px}
+.btns button{flex:1;height:50px;border-radius:14px;font-weight:700;font-size:15px;border:1px solid var(--ln);background:var(--sf2)}
+.btns .pri{background:var(--ac);color:var(--on);border:0}
+.seg{display:flex;padding:3px;border-radius:999px;background:var(--sf2);margin:6px 0 18px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--mu);font-weight:700;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--tx);color:var(--bg)}
+.sws{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}
+.sw{width:48px;height:48px;border-radius:50%;border:3px solid transparent;background:transparent;padding:4px}
+.sw i{display:block;width:100%;height:100%;border-radius:50%}
+.sw[aria-pressed="true"]{border-color:var(--tx)}
+.lbl{font-size:12px;letter-spacing:1px;font-weight:700;color:var(--mu)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:130px;background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:20;max-width:92vw;text-align:center}
+.msg{padding:60px 28px;text-align:center}
+.msg h1{font-size:24px;margin:0 0 10px}
+.msg p{color:var(--mu);line-height:1.5}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-size:11px;letter-spacing:1px;color:var(--mu);text-align:left;padding:6px 6px}
+.tbl td{padding:9px 6px;border-top:1px solid var(--ln)}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.bad{background:var(--badbg);color:var(--bad)}.chip.mid{background:var(--sf2);color:var(--mu)}
+a{color:var(--act)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/* ======= EDIT THIS ONE LINE after you deploy the Google script ======= */
+const CONFIG = { API_URL: '' };   // empty = demo mode (nothing is saved to the league)
+/* ==================================================================== */
+
+const ACC = [
+ {id:'green',name:'Green',l:'#0f7b4f',d:'#3ec78a',lo:'#ffffff',do:'#04170e'},
+ {id:'blue',name:'Blue',l:'#1d4ed8',d:'#7aa8ff',lo:'#ffffff',do:'#04122e'},
+ {id:'violet',name:'Violet',l:'#6d28d9',d:'#b794ff',lo:'#ffffff',do:'#150a2e'},
+ {id:'pink',name:'Pink',l:'#be185d',d:'#ff7ab8',lo:'#ffffff',do:'#2e0a1a'},
+ {id:'red',name:'Red',l:'#b91c1c',d:'#ff7a7a',lo:'#ffffff',do:'#2a0808'},
+ {id:'orange',name:'Orange',l:'#c2410c',d:'#ff9a5c',lo:'#ffffff',do:'#2a1000'},
+ {id:'gold',name:'Gold',l:'#8a5a00',d:'#f2c230',lo:'#ffffff',do:'#261c00'},
+ {id:'teal',name:'Teal',l:'#0f766e',d:'#3fd6c4',lo:'#ffffff',do:'#04201c'},
+ {id:'slate',name:'Slate',l:'#334155',d:'#cbd5e1',lo:'#ffffff',do:'#0f172a'}
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ET = 'America/New_York';
+const fmtKick = iso => { const d = new Date(iso); return d.toLocaleDateString('en-US',{weekday:'short',timeZone:ET}) + ' ' + d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:ET}); };
+const fmtTime = iso => new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:ET}) + ' ET';
+const fmtDay = iso => new Date(iso).toLocaleDateString('en-US',{weekday:'short',timeZone:ET}) + ' ' + fmtTime(iso);
+function fmtLeft(ms) { if (ms <= 0) return '0s'; const s = Math.floor(ms/1000), d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), x = s%60; return d ? d+'d '+h+'h '+m+'m' : h ? h+'h '+m+'m' : m ? m+'m '+x+'s' : x+'s'; }
+
+/* ---------- storage that never breaks ---------- */
+const mem = {};
+const store = { get(k){ try { const v = localStorage.getItem(k); return v === null ? (mem[k] ?? null) : v; } catch (e) { return mem[k] ?? null; } },
+                set(k,v){ mem[k] = v; try { localStorage.setItem(k,v); } catch (e) {} },
+                del(k){ delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} } };
+
+/* ---------- API: live (Google script) or demo (in this browser only) ---------- */
+const DEMO = !CONFIG.API_URL;
+const params = new URLSearchParams(location.search);
+const TOKEN = params.get('p') || (DEMO ? 'demo' : '');
+const ADMIN = params.get('admin') || (DEMO && location.hash === '#admin' ? 'demo' : '');
+
+const demoTeams = [['Nebraska','Iowa','Iowa','CBS'],['Florida','Florida State','Florida','ABC'],['NC State','North Carolina','North Carolina','ACC Network'],['Louisville','Kentucky','Louisville','ESPN2'],['Michigan','Ohio State','Ohio State','FOX'],['Illinois','Northwestern','Northwestern','BTN'],['Kansas State','Iowa State','Iowa State','ESPN+'],['UCF','Colorado','Colorado','TNT/truTV'],['Virginia','Virginia Tech','Virginia Tech','The CW'],['South Carolina','Clemson','South Carolina','ESPN2'],['USC','UCLA','USC','CBS'],['Oklahoma','Missouri','Missouri','SEC Network'],['Kansas','Oklahoma State','Oklahoma State','ESPN2']];
+function demoLoad() {
+  let s = null; try { s = JSON.parse(store.get('pe-demo') || 'null'); } catch (e) {}
+  if (!s) {
+    const now = Date.now(), m = 60000, locks = [3,6,9,9,9,9,9,9,9,9,9,9,9];
+    s = { games: demoTeams.map((t,i) => ({i, away:t[0], home:t[1], fav:t[2], tv:t[3], kickoff:new Date(now+(locks[i]+5)*m).toISOString(), lock:new Date(now+locks[i]*m).toISOString(), tb:i===1})),
+          mine: { picks:Array(13).fill(null), dbl:Array(13).fill(false), tb:null, updated:null }, prefs:{accent:'green',mode:'system'} };
+    store.set('pe-demo', JSON.stringify(s));
+  }
+  return s;
+}
+const demoApi = {
+  async state() { const s = demoLoad(); return { ok:true, now:new Date().toISOString(), week:14, player:{name:'Amie M.', accent:s.prefs.accent, mode:s.prefs.mode}, games:s.games, mine:s.mine }; },
+  async save(b) {
+    const s = demoLoad(), now = Date.now(), rejected = [], out = {picks:[],dbl:[],tb:s.mine.tb};
+    for (let i = 0; i < 13; i++) {
+      const g = s.games[i], lk = now >= new Date(g.lock).getTime();
+      if (lk) { if ((b.picks[i]||null) !== (s.mine.picks[i]||null) || !!b.dbl[i] !== !!s.mine.dbl[i]) rejected.push(i+1); out.picks.push(s.mine.picks[i]); out.dbl.push(s.mine.dbl[i]); }
+      else { const p = b.picks[i] || null; out.picks.push(p); out.dbl.push(!!p && !!b.dbl[i]); }
+    }
+    if (out.dbl.filter(Boolean).length > 3) return { ok:false, error:'You can use at most 3 doubles.' };
+    const tbLocked = now >= new Date(s.games[1].lock).getTime();
+    if (tbLocked) { if ((b.tb ?? null) !== (s.mine.tb ?? null)) rejected.push('tiebreaker'); } else out.tb = b.tb == null ? null : b.tb;
+    s.mine = { picks:out.picks, dbl:out.dbl, tb:out.tb, updated:new Date().toISOString() };
+    store.set('pe-demo', JSON.stringify(s));
+    const st = await demoApi.state(); st.rejected = rejected; return st;
+  },
+  async prefs(b) { const s = demoLoad(); s.prefs = {accent:b.accent||s.prefs.accent, mode:b.mode||s.prefs.mode}; store.set('pe-demo', JSON.stringify(s)); return {ok:true}; },
+  async status() {
+    const s = demoLoad(), names = ['Amie M.','Nick P.','Bryan C.','Dylan G.','Andy K.','Max R.','Chris P.','Martin J.'], fake = [[13,3,true],[0,0,false],[13,3,true],[2,1,true],[13,2,false],[6,0,false],[13,3,true],[0,0,false]];
+    return { ok:true, now:new Date().toISOString(), week:14, games:13, locks:s.games.map(g => g.lock), players:names.map((n,i) => i===0 ? {name:n,picked:s.mine.picks.filter(Boolean).length,doubles:s.mine.dbl.filter(Boolean).length,tb:s.mine.tb!=null,updated:s.mine.updated} : {name:n,picked:fake[i][0],doubles:fake[i][1],tb:fake[i][2],updated:null}) };
+  }
+};
+async function liveGet(q) { const r = await fetch(CONFIG.API_URL + '?' + new URLSearchParams(q)); return r.json(); }
+async function livePost(b) { const r = await fetch(CONFIG.API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(b) }); return r.json(); }
+const api = DEMO ? demoApi : {
+  state: () => liveGet({action:'state', token:TOKEN}),
+  save: b => livePost({action:'save', token:TOKEN, week:b.week, picks:b.picks, dbl:b.dbl, tb:b.tb}),
+  prefs: b => livePost({action:'prefs', token:TOKEN, accent:b.accent, mode:b.mode}),
+  status: () => liveGet({action:'status', key:ADMIN})
+};
+
+/* ---------- theme and accent ---------- */
+let prefs = { accent:'green', mode:'system' };
+function applyTheme() {
+  const dark = prefs.mode === 'dark' || (prefs.mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const h = document.documentElement; h.dataset.theme = dark ? 'dark' : 'light';
+  const a = ACC.find(x => x.id === prefs.accent) || ACC[0], c = dark ? a.d : a.l, o = dark ? a.do : a.lo;
+  h.style.setProperty('--ac', c); h.style.setProperty('--act', c); h.style.setProperty('--on', o);
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
+/* ---------- state ---------- */
+let S = null;          // server state
+let draft = null;      // {picks, dbl, tb} what's on screen
+let offset = 0;        // serverNow - clientNow
+let saving = false, lastSaved = null;
+const nowMs = () => Date.now() + offset;
+const isLocked = g => nowMs() >= new Date(g.lock).getTime();
+const clone = o => JSON.parse(JSON.stringify(o));
+const dirty = () => JSON.stringify(draft) !== JSON.stringify({picks:S.mine.picks, dbl:S.mine.dbl, tb:S.mine.tb});
+const tbGame = () => S.games.find(g => g.tb);
+
+function setState(st) {
+  S = st; offset = new Date(st.now).getTime() - Date.now();
+  draft = clone({picks:st.mine.picks, dbl:st.mine.dbl, tb:st.mine.tb});
+  prefs = { accent: st.player.accent || 'green', mode: st.player.mode || 'system' };
+  applyTheme();
+}
+
+/* ---------- rendering ---------- */
+function toast(t) { const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role','status'); e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 3200); }
+
+function cardHtml(g) {
+  const lk = isLocked(g), i = g.i, p = draft.picks[i], d = draft.dbl[i];
+  const used = draft.dbl.filter(Boolean).length;
+  const canDbl = !lk && !!p && (d || used < 3);
+  const team = (name, side) => '<button class="team' + (p === name ? ' sel' : '') + '" data-g="' + i + '" data-t="' + esc(name) + '"' + (lk ? ' disabled' : '') + ' aria-pressed="' + (p === name) + '"><span class="rd"></span><span class="nm">' + esc(name) + '</span><span class="fv">' + (g.fav === name ? 'Favorite' : '') + '</span></button>';
+  const badge = lk ? (g.tb ? 'Tiebreaker · Locked' : 'Locked') : (g.tb ? 'Tiebreaker · Open' : 'Open');
+  return '<div class="card' + (lk ? ' locked' : '') + '" id="c' + i + '"><div class="ch"><span class="ko">' + esc(fmtKick(g.kickoff)) + ' · ' + esc(g.tv) + '</span><span class="chr"><span class="badge">' + badge + '</span><button class="x2' + (d ? ' on' : '') + '" data-d="' + i + '" aria-label="Double points for ' + esc(g.away) + ' at ' + esc(g.home) + '" aria-pressed="' + d + '"' + (canDbl ? '' : ' disabled') + '>2×</button></span></div>'
+    + team(g.away) + team(g.home) + (lk && !p ? '<div class="nopick">No pick. This game is locked.</div>' : '') + '</div>';
+}
+function nextLock() {
+  const up = S.games.filter(g => !isLocked(g)).sort((a,b) => new Date(a.lock) - new Date(b.lock));
+  return up[0] || null;
+}
+function bannerHtml() {
+  const g = nextLock();
+  if (!g) return '<span>All games are locked for this week.</span><b>Locked</b>';
+  const n = S.games.filter(x => new Date(x.lock).getTime() === new Date(g.lock).getTime() && !isLocked(x)).length;
+  return '<span>Next lock: ' + (n > 1 ? n + ' games' : 'Game ' + (g.i + 1)) + ' · ' + esc(fmtDay(g.lock)) + '</span><b id="cd">' + fmtLeft(new Date(g.lock).getTime() - nowMs()) + '</b>';
+}
+function summary() {
+  const picked = draft.picks.filter(Boolean).length, d = draft.dbl.filter(Boolean).length;
+  return { picked, d };
+}
+function renderApp() {
+  const { picked, d } = summary();
+  const tg = tbGame(), tbl = tg ? isLocked(tg) : false;
+  $('root').innerHTML =
+    (DEMO ? '<div class="demo"><span>Demo mode: nothing here is saved to the league.</span><button id="reset">Reset demo</button></div>' : '')
+    + '<div class="app"><div class="top"><div><div class="hi">Hi, ' + esc(S.player.name) + '</div><h1 class="h1">Week ' + S.week + ' picks</h1></div><button class="iconbtn" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>'
+    + '<div class="banner" id="banner">' + bannerHtml() + '</div>'
+    + '<div class="dbl"><span>Double points used</span><span><span class="dots" id="dots">' + [0,1,2].map(k => '<i class="' + (k < d ? 'on' : '') + '"></i>').join('') + '</span><b id="dn">' + d + ' of 3</b></span></div>'
+    + '<div class="list" id="list">' + S.games.map(cardHtml).join('') + '</div>'
+    + '<div class="tb"><label for="tb"><b>Tiebreaker</b><br>' + (tg ? esc(tg.away) + ' at ' + esc(tg.home) + ', combined points. ' + (tbl ? 'Locked.' : 'Due ' + esc(fmtDay(tg.lock)) + '.') : '') + '</label><input id="tb" type="number" inputmode="numeric" min="0" max="300" step="1" value="' + (draft.tb == null ? '' : draft.tb) + '"' + (tbl ? ' disabled' : '') + ' placeholder="--"></div>'
+    + '</div>'
+    + '<div class="bar"><div class="sum"><span id="sum">' + picked + ' of 13 picked · ' + d + ' of 3 doubles</span><span id="savedAt">' + (lastSaved ? 'Saved ' + esc(lastSaved) : (S.mine.updated ? 'Last saved ' + esc(fmtTime(S.mine.updated)) : 'Not saved yet')) + '</span></div><button class="save" id="save"' + (dirty() ? '' : ' disabled') + '>' + (dirty() ? 'Submit picks' : 'Saved') + '</button></div>';
+}
+function refreshBits() {
+  const { picked, d } = summary();
+  const e1 = $('dn'); if (e1) e1.textContent = d + ' of 3';
+  const dots = $('dots'); if (dots) dots.innerHTML = [0,1,2].map(k => '<i class="' + (k < d ? 'on' : '') + '"></i>').join('');
+  const sm = $('sum'); if (sm) sm.textContent = picked + ' of 13 picked · ' + d + ' of 3 doubles';
+  const sv = $('save'); if (sv) { sv.disabled = !dirty() || saving; sv.textContent = saving ? 'Saving...' : (dirty() ? 'Submit picks' : 'Saved'); }
+}
+function rerenderCards() { $('list').innerHTML = S.games.map(cardHtml).join(''); refreshBits(); }
+
+/* ---------- actions ---------- */
+function pick(i, team) {
+  if (isLocked(S.games[i])) return;
+  if (draft.picks[i] === team) { draft.picks[i] = null; draft.dbl[i] = false; } else draft.picks[i] = team;
+  rerenderCards();
+}
+function toggleDbl(i) {
+  if (isLocked(S.games[i]) || !draft.picks[i]) return;
+  if (draft.dbl[i]) draft.dbl[i] = false;
+  else if (draft.dbl.filter(Boolean).length < 3) draft.dbl[i] = true; else return;
+  rerenderCards();
+}
+function missingList() {
+  const m = [], open = S.games.filter(g => !isLocked(g));
+  const noPick = open.filter(g => !draft.picks[g.i]);
+  if (noPick.length) m.push({ t: noPick.length + ' open game' + (noPick.length > 1 ? 's' : '') + ' without a pick', d: noPick.map(g => g.away + ' at ' + g.home).join(', ') });
+  const d = draft.dbl.filter(Boolean).length;
+  if (d < 3) m.push({ t: (3 - d) + ' double' + (3 - d > 1 ? 's' : '') + ' not used', d: 'Doubles count 2 points when the pick is right.' });
+  const tg = tbGame();
+  if (tg && !isLocked(tg) && draft.tb == null) m.push({ t: 'No tiebreaker guess', d: 'Needed before ' + fmtDay(tg.lock) + ' to win a tie.' });
+  return m;
+}
+function askSubmit() {
+  const m = missingList();
+  if (!m.length) return doSave();
+  const bg = document.createElement('div'); bg.className = 'sheetbg'; bg.id = 'modal';
+  bg.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Before you submit</h2><p>You can still come back and add these until each game locks.</p><ul>' + m.map(x => '<li>' + esc(x.t) + '<span>' + esc(x.d) + '</span></li>').join('') + '</ul><div class="btns"><button id="back">Go back</button><button class="pri" id="anyway">Submit anyway</button></div></div>';
+  document.body.appendChild(bg);
+  $('anyway').focus();
+  bg.addEventListener('click', e => { if (e.target === bg) bg.remove(); });
+  $('back').onclick = () => bg.remove();
+  $('anyway').onclick = () => { bg.remove(); doSave(); };
+}
+async function doSave() {
+  saving = true; refreshBits();
+  try {
+    const r = await api.save({ week:S.week, picks:draft.picks, dbl:draft.dbl, tb:draft.tb });
+    if (!r.ok) { toast(r.error || 'Could not save. Try again.'); saving = false; refreshBits(); return; }
+    const rej = r.rejected || [];
+    setState(r); saving = false;
+    lastSaved = fmtTime(new Date().toISOString());
+    renderApp(); wire();
+    toast(rej.length ? 'Saved. ' + (rej.length > 1 ? 'Some games' : rej[0] === 'tiebreaker' ? 'The tiebreaker' : 'Game ' + rej[0]) + ' had already locked and was not changed.' : 'Saved at ' + lastSaved);
+  } catch (e) { saving = false; refreshBits(); toast('Could not reach the server. Your picks are still on screen. Try again.'); }
+}
+function openSettings() {
+  const bg = document.createElement('div'); bg.className = 'sheetbg'; bg.id = 'modal';
+  const draw = () => {
+    bg.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="st"><h2 id="st">Settings</h2><div class="lbl">APPEARANCE</div><div class="seg" role="group" aria-label="Appearance">' + ['light','dark','system'].map(m => '<button data-m="' + m + '" aria-pressed="' + (prefs.mode === m) + '">' + m[0].toUpperCase() + m.slice(1) + '</button>').join('') + '</div><div class="lbl">YOUR COLOR</div><div class="sws" role="group" aria-label="Accent color">' + ACC.map(a => '<button class="sw" data-a="' + a.id + '" aria-label="' + a.name + '" aria-pressed="' + (prefs.accent === a.id) + '"><i style="background:' + ((document.documentElement.dataset.theme === 'dark') ? a.d : a.l) + '"></i></button>').join('') + '</div><div class="btns"><button class="pri" id="done">Done</button></div></div>';
+    bg.querySelectorAll('[data-m]').forEach(b => b.onclick = () => change({ mode:b.dataset.m }));
+    bg.querySelectorAll('[data-a]').forEach(b => b.onclick = () => change({ accent:b.dataset.a }));
+    $('done').onclick = () => bg.remove();
+  };
+  const change = async (p) => { Object.assign(prefs, p); applyTheme(); draw(); try { await api.prefs(prefs); } catch (e) {} };
+  document.body.appendChild(bg); draw();
+  bg.addEventListener('click', e => { if (e.target === bg) bg.remove(); });
+}
+function wire() {
+  $('list').addEventListener('click', e => {
+    const t = e.target.closest('.team'); if (t) return pick(+t.dataset.g, t.dataset.t);
+    const d = e.target.closest('.x2'); if (d) return toggleDbl(+d.dataset.d);
+  });
+  const tb = $('tb'); if (tb) tb.addEventListener('input', () => { const v = tb.value.trim(); draft.tb = v === '' ? null : Math.floor(Number(v)); refreshBits(); });
+  $('save').onclick = askSubmit;
+  $('gear').onclick = openSettings;
+  const rs = $('reset'); if (rs) rs.onclick = () => { store.del('pe-demo'); lastSaved = null; boot(); toast('Demo reset. Locks restart in a few minutes.'); };
+}
+
+/* ---------- admin ---------- */
+async function bootAdmin() {
+  applyTheme();
+  $('root').innerHTML = '<div class="app"><div class="msg"><p>Loading...</p></div></div>';
+  const r = await api.status();
+  if (!r.ok) { $('root').innerHTML = '<div class="app"><div class="msg"><h1>Not allowed</h1><p>' + esc(r.error || '') + '</p></div></div>'; return; }
+  const nowT = new Date(r.now).getTime(), locked = r.locks.filter(l => new Date(l).getTime() <= nowT).length;
+  const rows = r.players.slice().sort((a,b) => a.picked - b.picked || a.name.localeCompare(b.name));
+  const st = p => p.picked === 0 ? '<span class="chip bad">Nothing in</span>' : (p.picked < r.games || p.doubles < 3 || !p.tb) ? '<span class="chip mid">Incomplete</span>' : '<span class="chip ok">Complete</span>';
+  const missing = rows.filter(p => p.picked < r.games || p.doubles < 3 || !p.tb);
+  $('root').innerHTML = '<div class="app" style="padding-bottom:30px"><div class="top"><div><div class="hi">Commissioner view</div><h1 class="h1">Week ' + r.week + ' status</h1></div></div><div class="banner"><span>' + locked + ' of ' + r.games + ' games locked</span><b>' + r.players.length + ' players</b></div>'
+    + '<div style="padding:12px 20px"><table class="tbl"><thead><tr><th>PLAYER</th><th>PICKS</th><th>2×</th><th>TB</th><th></th></tr></thead><tbody>' + rows.map(p => '<tr><td>' + esc(p.name) + '</td><td>' + p.picked + '/' + r.games + '</td><td>' + p.doubles + '/3</td><td>' + (p.tb ? 'Yes' : 'No') + '</td><td>' + st(p) + '</td></tr>').join('') + '</tbody></table></div>'
+    + '<div style="padding:0 20px"><div class="lbl" style="margin-bottom:6px">STILL MISSING SOMETHING (' + missing.length + ')</div><textarea id="miss" readonly style="width:100%;height:96px;border:1px solid var(--ln);border-radius:12px;background:var(--sf2);color:var(--tx);padding:10px;font:inherit;font-size:14px">' + esc(missing.map(p => p.name).join(', ')) + '</textarea></div></div>';
+}
+
+/* ---------- boot ---------- */
+async function boot() {
+  applyTheme();
+  if (ADMIN) return bootAdmin();
+  if (!TOKEN) { $('root').innerHTML = '<div class="app"><div class="msg"><h1>Open your personal link</h1><p>This page needs the link Nick sent you. Check your texts, or ask Nick to resend it.</p></div></div>'; return; }
+  $('root').innerHTML = '<div class="app"><div class="msg"><p>Loading your picks...</p></div></div>';
+  try {
+    const st = await api.state();
+    if (!st.ok) { $('root').innerHTML = '<div class="app"><div class="msg"><h1>Link not recognized</h1><p>' + esc(st.error || 'Ask Nick for your personal link.') + '</p></div></div>'; return; }
+    setState(st); renderApp(); wire();
+  } catch (e) { $('root').innerHTML = '<div class="app"><div class="msg"><h1>Can\'t reach the server</h1><p>Check your connection and reload.</p></div></div>'; }
+}
+let lastLockSig = '';
+setInterval(() => {
+  if (!S || ADMIN) return;
+  const sig = S.games.map(g => isLocked(g) ? 1 : 0).join('');
+  const b = $('banner'); if (b) b.innerHTML = bannerHtml();
+  if (lastLockSig && sig !== lastLockSig && $('list') && !document.getElementById('modal')) { rerenderCards(); const tg = tbGame(); if (tg && isLocked(tg) && $('tb')) { $('tb').disabled = true; } }
+  lastLockSig = sig;
+}, 1000);
+window.addEventListener('beforeunload', e => { if (S && !ADMIN && dirty()) { e.preventDefault(); e.returnValue = ''; } });
+boot();
+</script>
+</body>
+</html>
